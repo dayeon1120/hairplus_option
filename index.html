@@ -1,3 +1,4 @@
+Warning: p was declared with const; use let for reassignable variables.
 <!doctype html>
 <html lang="ko">
 <head>
@@ -166,11 +167,17 @@ function draw(){
  if(n){
   // Use each image's actual rendered width; spacing is the literal gapAfter value.
   // If the combined row exceeds the photo zone, scale the images proportionally while preserving gaps.
-  const items=photos.map(im=>{const targetH=Math.max(20,Number(im.targetHeight)||400);const scale=targetH/im.height;return {im,w:im.width*scale,h:im.height*scale}});
-  const gaps=photos.slice(0,-1).reduce((sum,im)=>sum+(Number(im.gapAfter)||0),0);
-  const total=items.reduce((sum,item)=>sum+item.w,0)+gaps;
+  if(photos.every(im=>im.complete)){
+  const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);
+  const items=ready.map(im=>{const targetH=Math.max(20,Number(im.targetHeight)||400);const scale=targetH/im.height;return {im,w:im.width*scale,h:im.height*scale}});
+  const gaps=ready.slice(0,-1).reduce((sum,im)=>sum+(Number(im.gapAfter)||0),0);
+  const imageWidth=items.reduce((sum,item)=>sum+item.w,0);
+  const fit=imageWidth+gaps>photoZone.w&&imageWidth>0?Math.max(0,(photoZone.w-gaps)/imageWidth):1;
+  const fitted=items.map(item=>({...item,w:item.w*fit,h:item.h*fit}));
+  const total=fitted.reduce((sum,item)=>sum+item.w,0)+gaps;
   let cursor=cfg.photoAlign==='left'?FIX.contentX+20:p.x-total/2;
-  items.forEach(({im,w,h})=>{ctx.drawImage(im,cursor,photoBottom-h-Math.max(0,Number(im.bottomMargin)||0),w,h);cursor+=w+(Number(im.gapAfter)||0)});
+  fitted.forEach(({im,w,h})=>{ctx.drawImage(im,cursor,photoBottom-h-Math.max(0,Number(im.bottomMargin)||0),w,h);cursor+=w+(Number(im.gapAfter)||0)});
+  }
  }
  // Repaint badge above the photo layer so it always stays in front
  ctx.beginPath();ctx.arc(bx,by,FIX.badge/2,0,Math.PI*2);ctx.fillStyle=productTheme;ctx.fill();
@@ -245,7 +252,7 @@ function drawGift(){
  ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,[15,0,0,15]);ctx.clip();
  const grad=ctx.createLinearGradient(ix,iy,ix,iy+ih);grad.addColorStop(0,cfg.giftGradient||'#ececf8');grad.addColorStop(.55,'#fff');grad.addColorStop(1,'#fff');ctx.fillStyle=grad;ctx.fillRect(ix,iy,iw,ih);ctx.restore();
  // Product images are rendered before badges so badges remain in front.
- if(photos.length){const items=photos.map(im=>{const h=Math.max(20,Number(im.targetHeight)||400),sc=h/im.height;return {im,w:im.width*sc,h}});const gaps=photos.slice(0,-1).reduce((a,im)=>a+(Number(im.gapAfter)||0),0);const total=items.reduce((a,it)=>a+it.w,0)+gaps;let x=cfg.photoAlign==='left'?ix+20:ix+iw/2-total/2;items.forEach(it=>{const bottomMargin=Math.max(0,Number(it.im.bottomMargin)||0);ctx.drawImage(it.im,x,iy+ih-35-it.h-bottomMargin,it.w,it.h);x+=it.w+(Number(it.im.gapAfter)||0)});}
+ if(photos.length&&photos.every(im=>im.complete)){const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);const items=ready.map(im=>{const h=Math.max(20,Number(im.targetHeight)||400),sc=h/im.height;return {im,w:im.width*sc,h}});const gaps=ready.slice(0,-1).reduce((a,im)=>a+(Number(im.gapAfter)||0),0);const imageWidth=items.reduce((a,it)=>a+it.w,0);const photoZoneWidth=iw-20;const fit=imageWidth+gaps>photoZoneWidth&&imageWidth>0?Math.max(0,(photoZoneWidth-gaps)/imageWidth):1;const fitted=items.map(it=>({...it,w:it.w*fit,h:it.h*fit}));const total=fitted.reduce((a,it)=>a+it.w,0)+gaps;let x=cfg.photoAlign==='left'?ix+20:ix+iw/2-total/2;fitted.forEach(it=>{const bottomMargin=Math.max(0,Number(it.im.bottomMargin)||0);ctx.drawImage(it.im,x,iy+ih-35-it.h-bottomMargin,it.w,it.h);x+=it.w+(Number(it.im.gapAfter)||0)});}
  // Discount badge
  const bx=ix,by=iy,bw=115,bh=54;ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,[15,0,15,0]);ctx.fillStyle=main;ctx.fill();ctx.restore();
  const d=Math.max(0,Math.min(100,Number($('giftDiscount').value)||0));ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='300 43px Montserrat, sans-serif';const ns=String(d),nw=ctx.measureText(ns).width;ctx.fillText(ns,bx+20,by+42);ctx.font='300 26px Montserrat, sans-serif';ctx.fillText('%',bx+20+nw,by+41);
@@ -392,4 +399,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=3"></script></body></html>
+</script><script src="./supabase-app.js?v=4"></script></body></html>

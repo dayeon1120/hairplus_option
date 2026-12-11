@@ -116,16 +116,16 @@
   }
 
   async function localOption(row) {
-    const photos = [];
-    for (const photo of row.photos || []) {
+    // Option list needs only the thumbnail; full-size image URLs are issued when an option is opened.
+    const photos = (row.photos || []).map((photo) => {
       const path = photo.storagePath || photo.src;
-      photos.push({ ...photo, storagePath: path, src: await signAsset(path) });
-    }
+      return { ...photo, storagePath: path, src: path };
+    });
     return {
       id: row.id, template: row.template_key, name: row.name, folder: row.folder_name,
       fields: row.fields || {}, cfg: row.config || {}, photos,
       smartGiftImagePath: row.gift_image_path || '',
-      smartGiftImage: row.gift_image_path ? await signAsset(row.gift_image_path) : '',
+      smartGiftImage: '',
       smartGiftImageName: row.gift_image_name || '',
       previewPath: row.preview_path || '',
       preview: row.preview_path ? await signAsset(row.preview_path) : ''
@@ -294,8 +294,7 @@
       for (const row of t.data) templates[row.name] = row.config;
       const folders = {};
       for (const row of f.data) (folders[row.template_key] ||= []).push(row.name);
-      const options = [];
-      for (const row of o.data) options.push(await localOption(row));
+      const options = await Promise.all(o.data.map(localOption));
       originalSetItem.call(localStorage, keys.workspace, JSON.stringify(workspaces));
       originalSetItem.call(localStorage, keys.templates, JSON.stringify(templates));
       originalSetItem.call(localStorage, keys.folders, JSON.stringify(folders));
@@ -326,6 +325,11 @@
       cloudMessage(`새로고침 실패: ${error.message || error}`, true);
     }
   }
+
+  window.optionStudioSignAsset = async (path) => {
+    if (!path || /^(data:|blob:|https?:)/i.test(path)) return path || '';
+    return signAsset(path);
+  };
 
   async function startForUser(user) {
     loginMessage('공용 데이터를 불러오는 중입니다.');

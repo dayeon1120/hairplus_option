@@ -268,7 +268,7 @@ function drawGift(){
  if($('giftPriceToggle').checked){
   const normal=Number($('giftNormal').value)||0,event=Number($('giftEvent').value)||0,extraOn=$('giftExtraToggle').checked;
   const rows=extraOn?3:2,baseY=iy+ih-35,rowGap=48,startY=baseY-(rows-1)*rowGap;
-  function priceRow(y,label,value,kind,bw=108){const isEvent=kind==='event',bh=38,by=y-30;rounded(left,by,bw,bh,20,isEvent?main:'#949494');ctx.textAlign='center';ctx.fillStyle=isEvent?'#fff':'#fff';ctx.font='400 24px "NanumBarunGothic",sans-serif';ctx.fillText(label,left+bw/2,by+27);ctx.textAlign='left';ctx.fillStyle=isEvent?main:'#999';ctx.font=(isEvent?'400 40px Montserrat,sans-serif':'300 26px Montserrat,sans-serif');const val=(Number(value)||0).toLocaleString('ko-KR');ctx.fillText(val,left+122,y,235);if(!isEvent){const w=ctx.measureText(val).width;ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left+122,y-8);ctx.lineTo(left+122+w,y-8);ctx.stroke();}}
+  function priceRow(y,label,value,kind,bw=108){const isEvent=kind==='event',bh=38,by=y-30,valueX=left+bw+14;rounded(left,by,bw,bh,20,isEvent?main:'#949494');ctx.textAlign='center';ctx.fillStyle=isEvent?'#fff':'#fff';ctx.font='400 24px "NanumBarunGothic",sans-serif';ctx.fillText(label,left+bw/2,by+27);ctx.textAlign='left';ctx.fillStyle=isEvent?main:'#999';ctx.font=(isEvent?'400 40px Montserrat,sans-serif':'300 26px Montserrat,sans-serif');const val=(Number(value)||0).toLocaleString('ko-KR');ctx.fillText(val,valueX,y,235);if(!isEvent){const w=ctx.measureText(val).width;ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(valueX,y-8);ctx.lineTo(valueX+w,y-8);ctx.stroke();}}
   priceRow(startY,$('giftNormalLabel').value,normal,'normal');priceRow(startY+rowGap,$('giftEventLabel').value,event,extraOn?'normal':'event');if(extraOn)priceRow(startY+rowGap*2,$('giftExtraLabel').value,$('giftExtra').value,'event',130);
  }
  if(selected==='photos'){ctx.save();ctx.strokeStyle='#287de0';ctx.setLineDash([5,4]);ctx.strokeRect(ix+10,iy+80,iw-20,ih-90);ctx.restore();}
@@ -392,4 +392,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=7"></script></body></html>
+</script><script src="./supabase-app.js?v=8"></script></body></html>

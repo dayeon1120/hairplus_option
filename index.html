@@ -292,7 +292,7 @@ function refreshPhotos(){
  })});
 }
 $('photos').addEventListener('change',e=>{const loadToken=++photoLoadToken,templateAtUpload=activeTemplate;[...e.target.files].forEach(file=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(loadToken!==photoLoadToken||activeTemplate!==templateAtUpload)return;im._src=im.src;im._name=file.name;im.targetHeight=400;im.gapAfter=10;im.bottomMargin=0;photos.push(im);refreshPhotos();draw();persistWorkspace()};im.src=URL.createObjectURL(file)});e.target.value=''});
-$('clearPhotos').onclick=()=>{$('name').value='';$('normalLabel').value='정상가';$('normal').value='';$('eventLabel').value='행사가';$('event').value='';$('finalLabel').value='최종혜택가(알림받기)';$('finalPrice').value='';$('discount').value='0';$('extraRowToggle').checked=false;$('extraRowInputs').classList.add('hide');$('extraLabel').value='';$('extraPrice').value='';draw();persistWorkspace()};
+$('clearPhotos').onclick=()=>{photoLoadToken++;photos=[];refreshPhotos();$('name').value='';$('normalLabel').value='정상가';$('normal').value='';$('eventLabel').value='행사가';$('event').value='';$('finalLabel').value='최종혜택가(알림받기)';$('finalPrice').value='';$('discount').value='0';$('extraRowToggle').checked=false;$('extraRowInputs').classList.add('hide');$('extraLabel').value='';$('extraPrice').value='';draw();persistWorkspace()};
 function setPhotoAlign(mode,resetCenter=false){cfg.photoAlign=mode;if(mode==='center'&&resetCenter)cfg.photoPos.x=FIX.contentX+FIX.contentW/2;$('photoCenter').classList.toggle('active',mode==='center');$('photoLeft').classList.toggle('active',mode==='left');draw();persistWorkspace()}
 $('photoCenter').onclick=()=>setPhotoAlign('center',true);$('photoLeft').onclick=()=>setPhotoAlign('left');
 ['name','normal','event','finalPrice','discount','normalLabel','eventLabel','finalLabel','extraLabel','extraPrice'].forEach(id=>$(id).addEventListener('input',draw));
@@ -305,7 +305,7 @@ function updateGiftDiscount(){const normal=Number($('giftNormal').value)||0;cons
 function setGiftAlign(mode){cfg.photoAlign=mode;$('photoCenterGift').classList.toggle('active',mode==='center');$('photoLeftGift').classList.toggle('active',mode==='left');draw();persistWorkspace()}
 $('photoCenterGift').onclick=()=>setGiftAlign('center');$('photoLeftGift').onclick=()=>setGiftAlign('left');
 $('giftPhotos').addEventListener('change',e=>{const loadToken=++photoLoadToken,templateAtUpload=activeTemplate;[...e.target.files].forEach(file=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(loadToken!==photoLoadToken||activeTemplate!==templateAtUpload)return;im._src=im.src;im._name=file.name;im.targetHeight=400;im.gapAfter=10;im.bottomMargin=0;photos.push(im);refreshPhotos();draw();persistWorkspace()};im.src=URL.createObjectURL(file)});e.target.value=''});
-$('giftClearPhotos').onclick=()=>{$('giftTitle').value='';$('giftNormalLabel').value='정상가';$('giftNormal').value='';$('giftEventLabel').value='행사가';$('giftEvent').value='';$('giftExtraToggle').checked=false;$('giftExtraFields').classList.add('hide');$('giftExtraLabel').value='알림받기';$('giftExtra').value='';$('giftDiscount').value='0';draw();persistWorkspace()};
+$('giftClearPhotos').onclick=()=>{photoLoadToken++;photos=[];refreshPhotos();$('giftTitle').value='';$('giftNormalLabel').value='정상가';$('giftNormal').value='';$('giftEventLabel').value='행사가';$('giftEvent').value='';$('giftExtraToggle').checked=false;$('giftExtraFields').classList.add('hide');$('giftExtraLabel').value='알림받기';$('giftExtra').value='';$('giftDiscount').value='0';draw();persistWorkspace()};
 $('giftDownload').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='gift-set-option.png';a.href=canvas.toDataURL('image/png');a.click()};
 $('giftSaveOption').onclick=()=>$('saveOption').click();
 
@@ -392,4 +392,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=8"></script></body></html>
+</script><script src="./supabase-app.js?v=9"></script></body></html>

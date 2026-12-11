@@ -63,7 +63,7 @@ textarea{resize:none}input[type=color]{height:38px;padding:3px}.upload{display:b
   <div class="field"><label>구성품</label><textarea id="giftContents" rows="4">단백질 본드 샴푸 1000ml
 단백질 본드 트리트먼트 700ml
 단백질 본드 앰플 15ml 4개</textarea></div>
-  <div class="field"><label>할인율 (%)</label><input id="giftDiscount" type="number" min="0" max="100" value="73" readonly></div>
+  <input id="giftDiscount" type="hidden" value="73">
   <div class="field"><label>기프트 뱃지</label><select id="giftIcon"><option value="box">선물상자</option><option value="bag">쇼핑백</option></select></div>
   <div class="field"><label><input id="giftPriceToggle" type="checkbox" checked style="width:auto;margin-right:7px">가격 표시</label></div>
   <div class="price-input-row"><div class="field"><label>정상가 타이틀</label><input id="giftNormalLabel" value="정상가"></div><div class="field"><label>정상가 (원)</label><input id="giftNormal" type="number" value="130800"></div></div>
@@ -392,4 +392,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=11"></script></body></html>
+</script><script src="./supabase-app.js?v=12"></script></body></html>

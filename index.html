@@ -55,7 +55,7 @@ textarea{resize:none}input[type=color]{height:38px;padding:3px}.upload{display:b
   </div>
   </div>
   <div class="field"><label>이미지 업로드</label><div class="align-controls"><button type="button" id="photoCenter" class="active">가운데 정렬</button><button type="button" id="photoLeft">좌측 정렬</button></div><label class="upload">＋ 이미지 선택<input id="photos" type="file" accept="image/*" multiple></label><div id="photoList" class="photo-list"></div></div>
-  <div class="actions"><button id="download">PNG 다운로드</button><button id="saveOption" class="light">옵션 저장</button><button class="light" id="clearPhotos">사진 모두 삭제</button></div>
+  <div class="actions"><button id="download">PNG 다운로드</button><button id="saveOption" class="light">옵션 저장</button><button class="light" id="clearPhotos">초기화</button></div>
  </div>
  <div id="giftPane" class="pane hide">
   <div class="field gift-option-row"><label><input id="giftOptionNoToggle" type="checkbox" checked style="width:auto;margin-right:7px">옵션번호 표시</label><input id="giftOptionNo" type="number" min="0" max="999" step="1" value="1" aria-label="옵션번호 숫자"></div>
@@ -74,7 +74,7 @@ textarea{resize:none}input[type=color]{height:38px;padding:3px}.upload{display:b
    <div class="price-input-row"><div class="field"><label>추가 타이틀</label><input id="giftExtraLabel" value="알림받기"></div><div class="field"><label>추가 가격 (원)</label><input id="giftExtra" type="number" value="33900"></div></div>
   </div>
   <div class="field"><label>이미지 업로드</label><div class="align-controls"><button type="button" id="photoCenterGift" class="active">가운데 정렬</button><button type="button" id="photoLeftGift">좌측 정렬</button></div><label class="upload">＋ 이미지 선택<input id="giftPhotos" type="file" accept="image/*" multiple></label><div id="giftPhotoList" class="photo-list"></div></div>
-  <div class="actions"><button id="giftDownload">PNG 다운로드</button><button id="giftSaveOption" class="light">옵션 저장</button><button class="light" id="giftClearPhotos">사진 모두 삭제</button></div>
+  <div class="actions"><button id="giftDownload">PNG 다운로드</button><button id="giftSaveOption" class="light">옵션 저장</button><button class="light" id="giftClearPhotos">초기화</button></div>
  </div>
  <div id="templatePane" class="pane hide">
   <h2>템플릿 설정</h2>
@@ -171,12 +171,9 @@ function draw(){
   const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);
   const items=ready.map(im=>{const targetH=Math.max(20,Number(im.targetHeight)||400);const scale=targetH/im.height;return {im,w:im.width*scale,h:im.height*scale}});
   const gaps=ready.slice(0,-1).reduce((sum,im)=>sum+(Number(im.gapAfter)||0),0);
-  const imageWidth=items.reduce((sum,item)=>sum+item.w,0);
-  const fit=imageWidth+gaps>photoZone.w&&imageWidth>0?Math.max(0,(photoZone.w-gaps)/imageWidth):1;
-  const fitted=items.map(item=>({...item,w:item.w*fit,h:item.h*fit}));
-  const total=fitted.reduce((sum,item)=>sum+item.w,0)+gaps;
+  const total=items.reduce((sum,item)=>sum+item.w,0)+gaps;
   let cursor=cfg.photoAlign==='left'?FIX.contentX+20:p.x-total/2;
-  fitted.forEach(({im,w,h})=>{ctx.drawImage(im,cursor,photoBottom-h-Math.max(0,Number(im.bottomMargin)||0),w,h);cursor+=w+(Number(im.gapAfter)||0)});
+  items.forEach(({im,w,h})=>{ctx.drawImage(im,cursor,photoBottom-h-Math.max(0,Number(im.bottomMargin)||0),w,h);cursor+=w+(Number(im.gapAfter)||0)});
   }
  }
  // Repaint badge above the photo layer so it always stays in front
@@ -252,7 +249,7 @@ function drawGift(){
  ctx.save();ctx.beginPath();ctx.roundRect(ix,iy,iw,ih,[15,0,0,15]);ctx.clip();
  const grad=ctx.createLinearGradient(ix,iy,ix,iy+ih);grad.addColorStop(0,cfg.giftGradient||'#ececf8');grad.addColorStop(.55,'#fff');grad.addColorStop(1,'#fff');ctx.fillStyle=grad;ctx.fillRect(ix,iy,iw,ih);ctx.restore();
  // Product images are rendered before badges so badges remain in front.
- if(photos.length&&photos.every(im=>im.complete)){const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);const items=ready.map(im=>{const h=Math.max(20,Number(im.targetHeight)||400),sc=h/im.height;return {im,w:im.width*sc,h}});const gaps=ready.slice(0,-1).reduce((a,im)=>a+(Number(im.gapAfter)||0),0);const imageWidth=items.reduce((a,it)=>a+it.w,0);const photoZoneWidth=iw-20;const fit=imageWidth+gaps>photoZoneWidth&&imageWidth>0?Math.max(0,(photoZoneWidth-gaps)/imageWidth):1;const fitted=items.map(it=>({...it,w:it.w*fit,h:it.h*fit}));const total=fitted.reduce((a,it)=>a+it.w,0)+gaps;let x=cfg.photoAlign==='left'?ix+20:ix+iw/2-total/2;fitted.forEach(it=>{const bottomMargin=Math.max(0,Number(it.im.bottomMargin)||0);ctx.drawImage(it.im,x,iy+ih-35-it.h-bottomMargin,it.w,it.h);x+=it.w+(Number(it.im.gapAfter)||0)});}
+ if(photos.length&&photos.every(im=>im.complete)){const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);const items=ready.map(im=>{const h=Math.max(20,Number(im.targetHeight)||400),sc=h/im.height;return {im,w:im.width*sc,h}});const gaps=ready.slice(0,-1).reduce((a,im)=>a+(Number(im.gapAfter)||0),0);const total=items.reduce((a,it)=>a+it.w,0)+gaps;let x=cfg.photoAlign==='left'?ix+20:ix+iw/2-total/2;items.forEach(it=>{const bottomMargin=Math.max(0,Number(it.im.bottomMargin)||0);ctx.drawImage(it.im,x,iy+ih-35-it.h-bottomMargin,it.w,it.h);x+=it.w+(Number(it.im.gapAfter)||0)});}
  // Discount badge
  const bx=ix,by=iy,bw=115,bh=54;ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,[15,0,15,0]);ctx.fillStyle=main;ctx.fill();ctx.restore();
  const d=Math.max(0,Math.min(100,Number($('giftDiscount').value)||0));ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='300 43px Montserrat, sans-serif';const ns=String(d),nw=ctx.measureText(ns).width;ctx.fillText(ns,bx+20,by+42);ctx.font='300 26px Montserrat, sans-serif';ctx.fillText('%',bx+20+nw,by+41);
@@ -299,7 +296,7 @@ function refreshPhotos(){
  })});
 }
 $('photos').addEventListener('change',e=>{const loadToken=++photoLoadToken,templateAtUpload=activeTemplate;[...e.target.files].forEach(file=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(loadToken!==photoLoadToken||activeTemplate!==templateAtUpload)return;im._src=im.src;im._name=file.name;im.targetHeight=400;im.gapAfter=10;im.bottomMargin=0;photos.push(im);refreshPhotos();draw();persistWorkspace()};im.src=URL.createObjectURL(file)});e.target.value=''});
-$('clearPhotos').onclick=()=>{photos=[];refreshPhotos();draw();persistWorkspace()};
+$('clearPhotos').onclick=()=>{$('name').value='';$('normalLabel').value='정상가';$('normal').value='';$('eventLabel').value='행사가';$('event').value='';$('finalLabel').value='최종혜택가(알림받기)';$('finalPrice').value='';$('discount').value='0';$('extraRowToggle').checked=false;$('extraRowInputs').classList.add('hide');$('extraLabel').value='';$('extraPrice').value='';draw();persistWorkspace()};
 function setPhotoAlign(mode,resetCenter=false){cfg.photoAlign=mode;if(mode==='center'&&resetCenter)cfg.photoPos.x=FIX.contentX+FIX.contentW/2;$('photoCenter').classList.toggle('active',mode==='center');$('photoLeft').classList.toggle('active',mode==='left');draw();persistWorkspace()}
 $('photoCenter').onclick=()=>setPhotoAlign('center',true);$('photoLeft').onclick=()=>setPhotoAlign('left');
 ['name','normal','event','finalPrice','discount','normalLabel','eventLabel','finalLabel','extraLabel','extraPrice'].forEach(id=>$(id).addEventListener('input',draw));
@@ -312,7 +309,7 @@ function updateGiftDiscount(){const normal=Number($('giftNormal').value)||0;cons
 function setGiftAlign(mode){cfg.photoAlign=mode;$('photoCenterGift').classList.toggle('active',mode==='center');$('photoLeftGift').classList.toggle('active',mode==='left');draw();persistWorkspace()}
 $('photoCenterGift').onclick=()=>setGiftAlign('center');$('photoLeftGift').onclick=()=>setGiftAlign('left');
 $('giftPhotos').addEventListener('change',e=>{const loadToken=++photoLoadToken,templateAtUpload=activeTemplate;[...e.target.files].forEach(file=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(loadToken!==photoLoadToken||activeTemplate!==templateAtUpload)return;im._src=im.src;im._name=file.name;im.targetHeight=400;im.gapAfter=10;im.bottomMargin=0;photos.push(im);refreshPhotos();draw();persistWorkspace()};im.src=URL.createObjectURL(file)});e.target.value=''});
-$('giftClearPhotos').onclick=()=>{photos=[];refreshPhotos();draw();persistWorkspace()};
+$('giftClearPhotos').onclick=()=>{$('giftTitle').value='';$('giftNormalLabel').value='정상가';$('giftNormal').value='';$('giftEventLabel').value='행사가';$('giftEvent').value='';$('giftExtraToggle').checked=false;$('giftExtraFields').classList.add('hide');$('giftExtraLabel').value='알림받기';$('giftExtra').value='';$('giftDiscount').value='0';draw();persistWorkspace()};
 $('giftDownload').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='gift-set-option.png';a.href=canvas.toDataURL('image/png');a.click()};
 $('giftSaveOption').onclick=()=>$('saveOption').click();
 
@@ -399,4 +396,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=5"></script></body></html>
+</script><script src="./supabase-app.js?v=6"></script></body></html>

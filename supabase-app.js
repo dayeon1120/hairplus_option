@@ -14,6 +14,7 @@
   let ready = false;
   let syncing = false;
   let lastOptionKeys = new Set();
+  let memoryOptionsValue = null;
 
   const $ = (id) => document.getElementById(id);
   const loginBox = $('cloudLogin');
@@ -264,7 +265,16 @@
   }
 
   function patchStorage() {
+    Storage.prototype.getItem = function (key) {
+      if (this === localStorage && key === keys.options && memoryOptionsValue !== null) return memoryOptionsValue;
+      return originalGetItem.call(this, key);
+    };
     Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage && key === keys.options) {
+        memoryOptionsValue = String(value);
+        scheduleWrite(key, memoryOptionsValue);
+        return;
+      }
       originalSetItem.call(this, key, value);
       if (this === localStorage) scheduleWrite(key, String(value));
     };
@@ -289,7 +299,8 @@
       originalSetItem.call(localStorage, keys.workspace, JSON.stringify(workspaces));
       originalSetItem.call(localStorage, keys.templates, JSON.stringify(templates));
       originalSetItem.call(localStorage, keys.folders, JSON.stringify(folders));
-      originalSetItem.call(localStorage, keys.options, JSON.stringify(options));
+      memoryOptionsValue = JSON.stringify(options);
+      try { originalSetItem.call(localStorage, keys.options, memoryOptionsValue); } catch (_) { /* Cloud-backed option cache stays in memory when browser storage is full. */ }
       lastOptionKeys = new Set(options.map((item) => `${item.template}\u0000${item.name}`));
     } finally {
       syncing = false;

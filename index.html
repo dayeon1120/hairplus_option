@@ -1,4 +1,4 @@
-Warning: p was declared with const; use let for reassignable variables.
+Warning: f was declared with const; use let for reassignable variables.
 <!doctype html>
 <html lang="ko">
 <head>
@@ -300,8 +300,8 @@ function refreshPhotos(){
 }
 $('photos').addEventListener('change',e=>{const loadToken=++photoLoadToken,templateAtUpload=activeTemplate;[...e.target.files].forEach(file=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(loadToken!==photoLoadToken||activeTemplate!==templateAtUpload)return;im._src=im.src;im._name=file.name;im.targetHeight=400;im.gapAfter=10;im.bottomMargin=0;photos.push(im);refreshPhotos();draw();persistWorkspace()};im.src=URL.createObjectURL(file)});e.target.value=''});
 $('clearPhotos').onclick=()=>{photos=[];refreshPhotos();draw();persistWorkspace()};
-function setPhotoAlign(mode){cfg.photoAlign=mode;$('photoCenter').classList.toggle('active',mode==='center');$('photoLeft').classList.toggle('active',mode==='left');draw();persistWorkspace()}
-$('photoCenter').onclick=()=>setPhotoAlign('center');$('photoLeft').onclick=()=>setPhotoAlign('left');
+function setPhotoAlign(mode,resetCenter=false){cfg.photoAlign=mode;if(mode==='center'&&resetCenter)cfg.photoPos.x=FIX.contentX+FIX.contentW/2;$('photoCenter').classList.toggle('active',mode==='center');$('photoLeft').classList.toggle('active',mode==='left');draw();persistWorkspace()}
+$('photoCenter').onclick=()=>setPhotoAlign('center',true);$('photoLeft').onclick=()=>setPhotoAlign('left');
 ['name','normal','event','finalPrice','discount','normalLabel','eventLabel','finalLabel','extraLabel','extraPrice'].forEach(id=>$(id).addEventListener('input',draw));
 $('extraRowToggle').addEventListener('change',()=>{$('extraRowInputs').classList.toggle('hide',!$('extraRowToggle').checked);draw();persistWorkspace()});
 const giftFieldIds=['giftMainColor','giftGradientColor','giftOptionNo','giftTitle','giftContents','giftDiscount','giftNormalLabel','giftNormal','giftEventLabel','giftEvent','giftExtraLabel','giftExtra'];giftFieldIds.forEach(id=>$(id).addEventListener('input',()=>{if(['giftNormal','giftEvent','giftExtra'].includes(id))updateGiftDiscount();else{draw();persistWorkspace()}}));
@@ -399,4 +399,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=4"></script></body></html>
+</script><script src="./supabase-app.js?v=5"></script></body></html>

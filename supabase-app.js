@@ -3,7 +3,6 @@
   const SUPABASE_URL = 'https://itwbhmwewmnskmuddwlc.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_kkhklVb0sO9hC7pAxGc4QA_HkaCFidw';
   const BUCKET = 'option-studio-assets';
-  const WORKSPACES = 'option_studio_workspaces';
   const TEMPLATES = 'option_studio_templates';
   const FOLDERS = 'option_studio_folders';
   const OPTIONS = 'option_studio_options';
@@ -68,30 +67,6 @@
     return path;
   }
 
-  async function remoteWorkspaceState(input) {
-    const state = structuredClone(input || {});
-    const giftPath = await uploadAsset(state.smartGiftImage, state.smartGiftImagePath || '');
-    state.smartGiftImagePath = giftPath;
-    state.smartGiftImage = giftPath;
-    for (const photo of state.photos || []) {
-      const path = await uploadAsset(photo.src, photo.storagePath || '');
-      photo.storagePath = path;
-      photo.src = path;
-    }
-    return state;
-  }
-
-  async function localWorkspaceState(input) {
-    const state = structuredClone(input || {});
-    if (state.smartGiftImagePath) state.smartGiftImage = await signAsset(state.smartGiftImagePath);
-    for (const photo of state.photos || []) {
-      const path = photo.storagePath || photo.src;
-      photo.storagePath = path;
-      photo.src = await signAsset(path);
-    }
-    return state;
-  }
-
   async function remoteOption(input) {
     const item = structuredClone(input);
     const giftPath = await uploadAsset(item.smartGiftImage, item.smartGiftImagePath || '');
@@ -130,17 +105,6 @@
       previewPath: row.preview_path || '',
       preview: row.preview_path ? await signAsset(row.preview_path) : ''
     };
-  }
-
-  async function writeWorkspaceCache(raw) {
-    const obj = json(raw, {});
-    for (const template of Object.keys(obj)) {
-      const state = await remoteWorkspaceState(obj[template]);
-      const { error } = await sb.from(WORKSPACES).upsert({
-        template_key: template, state, updated_by: (await sb.auth.getUser()).data.user?.id
-      }, { onConflict: 'template_key' });
-      if (error) throw error;
-    }
   }
 
   async function writeTemplatesCache(raw) {
@@ -195,21 +159,11 @@
     const migrationKey = 'optionStudioSupabaseLegacyImportV1';
     if (originalGetItem.call(localStorage, migrationKey) === '1') return;
     const user = (await sb.auth.getUser()).data.user;
-    const [w, t, f, o] = await Promise.all([
-      sb.from(WORKSPACES).select('template_key'), sb.from(TEMPLATES).select('template_key,name'),
+    const [t, f, o] = await Promise.all([
+      sb.from(TEMPLATES).select('template_key,name'),
       sb.from(FOLDERS).select('template_key,name'), sb.from(OPTIONS).select('template_key,name')
     ]);
-    for (const result of [w, t, f, o]) if (result.error) throw result.error;
-
-    const oldWorkspaces = json(originalGetItem.call(localStorage, keys.workspace), {});
-    const presentWorkspaces = new Set(w.data.map((row) => row.template_key));
-    for (const [template, state] of Object.entries(oldWorkspaces)) {
-      if (presentWorkspaces.has(template)) continue;
-      const { error } = await sb.from(WORKSPACES).upsert({
-        template_key: template, state: await remoteWorkspaceState(state), updated_by: user?.id
-      }, { onConflict: 'template_key' });
-      if (error) throw error;
-    }
+    for (const result of [t, f, o]) if (result.error) throw result.error;
 
     const oldTemplates = json(originalGetItem.call(localStorage, keys.templates), {});
     const presentTemplates = new Set(t.data.map((row) => `${row.template_key}\u0000${row.name}`));
@@ -245,7 +199,6 @@
 
   function scheduleWrite(key, raw) {
     const writers = {
-      [keys.workspace]: writeWorkspaceCache,
       [keys.templates]: writeTemplatesCache,
       [keys.options]: writeOptionsCache,
       [keys.folders]: writeFoldersCache
@@ -281,21 +234,18 @@
   }
 
   async function loadRemote() {
-    const [w, t, f, o] = await Promise.all([
-      sb.from(WORKSPACES).select('*'), sb.from(TEMPLATES).select('*'),
+    const [t, f, o] = await Promise.all([
+      sb.from(TEMPLATES).select('*'),
       sb.from(FOLDERS).select('*'), sb.from(OPTIONS).select('*').order('updated_at', { ascending: false })
     ]);
-    for (const result of [w, t, f, o]) if (result.error) throw result.error;
+    for (const result of [t, f, o]) if (result.error) throw result.error;
     syncing = true;
     try {
-      const workspaces = {};
-      for (const row of w.data) workspaces[row.template_key] = await localWorkspaceState(row.state);
       const templates = {};
       for (const row of t.data) templates[row.name] = row.config;
       const folders = {};
       for (const row of f.data) (folders[row.template_key] ||= []).push(row.name);
       const options = await Promise.all(o.data.map(localOption));
-      originalSetItem.call(localStorage, keys.workspace, JSON.stringify(workspaces));
       originalSetItem.call(localStorage, keys.templates, JSON.stringify(templates));
       originalSetItem.call(localStorage, keys.folders, JSON.stringify(folders));
       memoryOptionsValue = JSON.stringify(options);
@@ -332,7 +282,9 @@
   };
 
   async function startForUser(user) {
-    loginMessage('공용 데이터를 불러오는 중입니다.');
+    loginMessage('공용 옵션과 템플릿을 불러오는 중입니다.');
+    // Draft work is local to this browser session and starts empty after every login/page load.
+    originalSetItem.call(localStorage, keys.workspace, '{}');
     try {
       await mergeLegacyLocalOnce();
       await loadRemote();
@@ -342,7 +294,7 @@
       refreshSaved();
       renderSavedOptions();
       restoreWorkspace('스마트스토어');
-      cloudMessage('Supabase에 연결되었습니다.');
+      cloudMessage('공용 옵션과 템플릿에 연결되었습니다. 작업 화면은 새로 시작합니다.');
     } catch (error) {
       loginMessage(`연결에 실패했습니다: ${error.message || error}`, true);
       console.error(error);

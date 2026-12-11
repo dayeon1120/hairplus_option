@@ -254,22 +254,22 @@ function drawGift(){
  if(photos.length&&photos.every(im=>im.complete)){const ready=photos.filter(im=>im.naturalWidth>0&&im.naturalHeight>0);const items=ready.map(im=>{const h=Math.max(20,Number(im.targetHeight)||400),sc=h/im.height;return {im,w:im.width*sc,h}});const gaps=ready.slice(0,-1).reduce((a,im)=>a+(Number(im.gapAfter)||0),0);const total=items.reduce((a,it)=>a+it.w,0)+gaps;let x=cfg.photoAlign==='left'?ix+20:ix+iw/2-total/2;items.forEach(it=>{const bottomMargin=Math.max(0,Number(it.im.bottomMargin)||0);ctx.drawImage(it.im,x,iy+ih-35-it.h-bottomMargin,it.w,it.h);x+=it.w+(Number(it.im.gapAfter)||0)});}
  // Discount badge
  const bx=ix,by=iy,bw=115,bh=54;ctx.save();ctx.beginPath();ctx.roundRect(bx,by,bw,bh,[15,0,15,0]);ctx.fillStyle=main;ctx.fill();ctx.restore();
- const d=Math.max(0,Math.min(100,Number($('giftDiscount').value)||0));ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='300 43px Montserrat, sans-serif';const ns=String(d),nw=ctx.measureText(ns).width;ctx.fillText(ns,bx+20,by+42);ctx.font='300 26px Montserrat, sans-serif';ctx.fillText('%',bx+20+nw,by+41);
+ const d=Math.max(0,Math.min(100,Number($('giftDiscount').value)||0));ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='300 43px Montserrat, sans-serif';const ns=String(d),nw=ctx.measureText(ns).width;ctx.font='300 26px Montserrat, sans-serif';const pw=ctx.measureText('%').width,discountX=bx+(bw-nw-pw)/2;ctx.font='300 43px Montserrat, sans-serif';ctx.fillText(ns,discountX,by+42);ctx.font='300 26px Montserrat, sans-serif';ctx.fillText('%',discountX+nw,by+41);
  // Gift icon badge at 25px inset from top/right of image area
  const cx=ix+iw-25-67,cy=iy+25+67;const badge=giftBadgeImages[$('giftIcon').value]||giftBadgeImages.box;
  if(badge.complete&&badge.naturalWidth)ctx.drawImage(badge,cx-badge.naturalWidth/2,cy-badge.naturalHeight/2);
  // Text area
  const left=tx+25;ctx.textAlign='left';ctx.fillStyle='#6e6e6e';ctx.font='700 23px "NanumBarunGothic",sans-serif';
  const showNo=$('giftOptionNoToggle').checked; if(showNo)ctx.fillText('Option '+String(Math.max(0,Number($('giftOptionNo').value)||0)).padStart(2,'0'),left,iy+53);
- const titleY=iy+(showNo?98:46);ctx.fillStyle='#141414';ctx.font='700 30px "NanumBarunGothic",sans-serif';const titleLines=($('giftTitle').value||'').split('\n').slice(0,3);titleLines.forEach((t,i)=>ctx.fillText(t,left,titleY+i*40,330));
- let cyText=titleY+titleLines.length*40+10;ctx.fillStyle='#949494';ctx.font='400 19px "NanumBarunGothic",sans-serif';const contents=($('giftContents').value||'').split('\n').slice(0,6);contents.forEach((t,i)=>ctx.fillText(t,left,cyText+i*29,330));cyText+=(Math.max(0,contents.length-1))*29+29;
+ const titleY=iy+(showNo?98:46);ctx.fillStyle='#141414';ctx.font='700 30px "NanumBarunGothic",sans-serif';const titleLines=($('giftTitle').value||'').split('\n').slice(0,3);titleLines.forEach((t,i)=>ctx.fillText(t,left,titleY+i*45,330));
+ let cyText=titleY+titleLines.length*45+10;ctx.fillStyle='#949494';ctx.font='400 19px "NanumBarunGothic",sans-serif';const contents=($('giftContents').value||'').split('\n').slice(0,6);contents.forEach((t,i)=>ctx.fillText(t,left,cyText+i*29,330));cyText+=(Math.max(0,contents.length-1))*29+29;
  ctx.font='700 19px "NanumBarunGothic",sans-serif';ctx.fillText($('giftIcon').value==='bag'?'[증정] 쇼핑백':'[증정] 선물상자',left,cyText,330);
  // Price block aligned to bottom. Rows move upward evenly when extra price is enabled.
  if($('giftPriceToggle').checked){
   const normal=Number($('giftNormal').value)||0,event=Number($('giftEvent').value)||0,extraOn=$('giftExtraToggle').checked;
   const rows=extraOn?3:2,baseY=iy+ih-35,rowGap=48,startY=baseY-(rows-1)*rowGap;
-  function priceRow(y,label,value,kind,bw=108){const isEvent=kind==='event',bh=38,by=y-30,valueX=left+bw+14;rounded(left,by,bw,bh,20,isEvent?main:'#949494');ctx.textAlign='center';ctx.fillStyle=isEvent?'#fff':'#fff';ctx.font='400 24px "NanumBarunGothic",sans-serif';ctx.fillText(label,left+bw/2,by+27);ctx.textAlign='left';ctx.fillStyle=isEvent?main:'#999';ctx.font=(isEvent?'400 40px Montserrat,sans-serif':'300 26px Montserrat,sans-serif');const val=(Number(value)||0).toLocaleString('ko-KR');ctx.fillText(val,valueX,y,235);if(!isEvent){const w=ctx.measureText(val).width;ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(valueX,y-8);ctx.lineTo(valueX+w,y-8);ctx.stroke();}}
-  priceRow(startY,$('giftNormalLabel').value,normal,'normal');priceRow(startY+rowGap,$('giftEventLabel').value,event,extraOn?'normal':'event');if(extraOn)priceRow(startY+rowGap*2,$('giftExtraLabel').value,$('giftExtra').value,'event',130);
+  function priceRow(y,label,value,kind,bw=108,priceOffset=0){const isEvent=kind==='event',bh=38,by=y-30,valueX=left+bw+14,valueY=y+priceOffset;rounded(left,by,bw,bh,20,isEvent?main:'#949494');ctx.textAlign='center';ctx.fillStyle=isEvent?'#fff':'#fff';ctx.font='400 24px "NanumBarunGothic",sans-serif';ctx.fillText(label,left+bw/2,by+27);ctx.textAlign='left';ctx.fillStyle=isEvent?main:'#999';ctx.font=(isEvent?'400 40px Montserrat,sans-serif':'300 26px Montserrat,sans-serif');const val=(Number(value)||0).toLocaleString('ko-KR');ctx.fillText(val,valueX,valueY,235);if(!isEvent){const w=ctx.measureText(val).width;ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(valueX,valueY-8);ctx.lineTo(valueX+w,valueY-8);ctx.stroke();}}
+  priceRow(startY,$('giftNormalLabel').value,normal,'normal',108,-1);priceRow(startY+rowGap,$('giftEventLabel').value,event,extraOn?'normal':'event',108,-1);if(extraOn)priceRow(startY+rowGap*2,$('giftExtraLabel').value,$('giftExtra').value,'event',130,3);
  }
  if(selected==='photos'){ctx.save();ctx.strokeStyle='#287de0';ctx.setLineDash([5,4]);ctx.strokeRect(ix+10,iy+80,iw-20,ih-90);ctx.restore();}
 }
@@ -392,4 +392,4 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const q=point(e),pos=d
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
 $('download').onclick=()=>{selected=null;draw();const a=document.createElement('a');a.download='option-image.png';a.href=canvas.toDataURL('image/png');a.click()};
 // Cloud bootstrap initializes the UI after authentication and shared data load.
-</script><script src="./supabase-app.js?v=10"></script></body></html>
+</script><script src="./supabase-app.js?v=11"></script></body></html>
